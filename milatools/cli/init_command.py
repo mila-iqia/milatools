@@ -97,6 +97,18 @@ MILA_ENTRIES: dict[str, dict[str, int | str]] = {
         ),
         **ssh_multiplexing_config,
     },
+    # Lynx cluster: uses the same username and SSH key as the main Mila cluster.
+    "lynx": {
+        "HostName": "lynx.mila.ai",
+        # "User": mila_username,
+        # "IdentityFile": mila_private_key_path,
+        "PreferredAuthentications": "publickey,keyboard-interactive",
+        "ForwardAgent": "yes",
+        "AddKeysToAgent": "yes",
+        "ServerAliveInterval": 120,
+        "ServerAliveCountMax": 5,
+        **ssh_multiplexing_config,
+    },
     # Compute nodes:
     "*.server.mila.quebec !*login.server.mila.quebec": {
         "ProxyJump": "mila",
@@ -779,6 +791,7 @@ def setup_ssh_config(
     Entries:
     - "mila": Used to connect to a login node.
     - "mila-cpu": Used to connect to a compute node.
+    - "lynx": Used to connect to a login node of the Lynx cluster.
 
     Other entries:
     - "*.server.mila.quebec !*login.server.mila.quebec": Sets some useful attributes for
