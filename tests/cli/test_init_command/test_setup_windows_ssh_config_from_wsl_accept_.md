@@ -62,6 +62,14 @@ Host cn-????
   User bob
   IdentityFile ~/.ssh/id_rsa_mila
 
+Host lg?????
+  ProxyJump lynx
+  ControlMaster auto
+  ControlPath ~/.cache/ssh/%r@%h:%p
+  ControlPersist yes
+  User bob
+  IdentityFile ~/.ssh/id_rsa_mila
+
 Host narval rorqual fir nibi trillium trillium-gpu tamia killarney vulcan
   HostName %h.alliancecan.ca
   ForwardAgent yes
@@ -169,6 +177,11 @@ Host *.server.mila.quebec !*login.server.mila.quebec
 
 Host cn-????
   ProxyJump mila
+  User bob
+  IdentityFile ~/.ssh/id_rsa_mila
+
+Host lg?????
+  ProxyJump lynx
   User bob
   IdentityFile ~/.ssh/id_rsa_mila
 
