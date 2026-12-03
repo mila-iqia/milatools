@@ -125,8 +125,12 @@ def test_creates_ssh_config_file(ssh_config_file: Path):
 
 @pytest.mark.parametrize(
     "login_entry",
-    [MILA_ENTRIES["mila"], DRAC_ENTRIES[" ".join(init_command.DRAC_CLUSTERS)]],
-    ids=["mila", "drac"],
+    [
+        MILA_ENTRIES["mila"],
+        MILA_ENTRIES["lynx"],
+        DRAC_ENTRIES[" ".join(init_command.DRAC_CLUSTERS)],
+    ],
+    ids=["mila", "lynx", "drac"],
 )
 def test_login_entry_options(login_entry: dict[str, int | str]):
     assert login_entry["ForwardAgent"] == "yes"
@@ -368,6 +372,99 @@ def test_fixes_overly_general_cn_entry(
     assert ssh_config.lookup("cn-a001.server.mila.quebec") == expected
     assert "proxyjump" not in ssh_config.lookup("login.server.mila.quebec")
     assert "proxyjump" not in ssh_config.lookup("login-1.login.server.mila.quebec")
+
+
+@pytest.mark.xfail(
+    in_github_cloud_CI and sys.platform == "darwin",
+    reason="Flaky on MacOS GitHub CI, socket.getfqdn takes >10 seconds to run.",
+)
+@pytest.mark.parametrize(
+    ("host", "cluster_options"),
+    [
+        pytest.param(
+            "mila",
+            {
+                "hostname": "login.server.mila.quebec",
+                "port": "2222",
+            },
+            id="mila",
+        ),
+        pytest.param(
+            "lynx",
+            {
+                "hostname": "lynx.mila.ai",
+            },
+            id="lynx",
+        ),
+    ],
+)
+def test_adds_mila_login_entries(
+    ssh_config_file: Path,
+    mila_username: str | None,
+    host: str,
+    cluster_options: dict[str, str],
+):
+    """Test that `mila init` adds an entry for each Mila login host (e.g. Lynx), using
+    the Mila username and SSH key."""
+    assert mila_username
+    ssh_config = SshConfigReader.from_path(ssh_config_file)
+    expected = {
+        **cluster_options,
+        "preferredauthentications": "publickey,keyboard-interactive",
+        "forwardagent": "yes",
+        "addkeystoagent": "yes",
+        "serveraliveinterval": "120",
+        "serveralivecountmax": "5",
+        "user": mila_username,
+        "identityfile": unittest.mock.ANY,
+    }
+    if not ON_WINDOWS:
+        expected.update(
+            {
+                "controlmaster": "auto",
+                "controlpath": unittest.mock.ANY,
+                "controlpersist": "yes",
+            }
+        )
+    assert ssh_config.lookup(host) == expected
+
+
+@pytest.mark.xfail(
+    in_github_cloud_CI and sys.platform == "darwin",
+    reason="Flaky on MacOS GitHub CI, socket.getfqdn takes >10 seconds to run.",
+)
+@pytest.mark.parametrize(
+    ("node_name", "login_node"),
+    [
+        pytest.param("cn-a100", "mila", id="mila"),
+        pytest.param("lg00001", "lynx", id="lynx"),
+    ],
+)
+def test_adds_compute_node_entries(
+    ssh_config_file: Path,
+    mila_username: str | None,
+    node_name: str,
+    login_node: str,
+):
+    """Test that `mila init` adds entries to connect to the compute nodes of each Mila
+    cluster (e.g. `ssh lg00001` for Lynx), through the cluster's login node."""
+    assert mila_username
+    ssh_config = SshConfigReader.from_path(ssh_config_file)
+    expected = {
+        "hostname": node_name,
+        "proxyjump": login_node,
+        "user": mila_username,
+        "identityfile": unittest.mock.ANY,
+    }
+    if not ON_WINDOWS:
+        expected.update(
+            {
+                "controlmaster": "auto",
+                "controlpath": unittest.mock.ANY,
+                "controlpersist": "yes",
+            }
+        )
+    assert ssh_config.lookup(node_name) == expected
 
 
 @pytest.mark.parametrize(

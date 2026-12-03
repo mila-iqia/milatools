@@ -33,6 +33,19 @@ Host mila-cpu
   User bob
   IdentityFile ~/.ssh/id_rsa_mila
 
+Host lynx
+  HostName lynx.mila.ai
+  PreferredAuthentications publickey,keyboard-interactive
+  ForwardAgent yes
+  AddKeysToAgent yes
+  ServerAliveInterval 120
+  ServerAliveCountMax 5
+  ControlMaster auto
+  ControlPath ~/.cache/ssh/%r@%h:%p
+  ControlPersist yes
+  User bob
+  IdentityFile ~/.ssh/id_rsa_mila
+
 Host *.server.mila.quebec !*login.server.mila.quebec
   ProxyJump mila
   ControlMaster auto
@@ -43,6 +56,14 @@ Host *.server.mila.quebec !*login.server.mila.quebec
 
 Host cn-????
   ProxyJump mila
+  ControlMaster auto
+  ControlPath ~/.cache/ssh/%r@%h:%p
+  ControlPersist yes
+  User bob
+  IdentityFile ~/.ssh/id_rsa_mila
+
+Host lg????? lc?????
+  ProxyJump lynx
   ControlMaster auto
   ControlPath ~/.cache/ssh/%r@%h:%p
   ControlPersist yes
