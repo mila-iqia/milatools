@@ -121,7 +121,7 @@ MILA_ENTRIES: dict[str, dict[str, int | str]] = {
         **ssh_multiplexing_config,
     },
     # Lynx compute nodes (e.g. lg00001): connect through the Lynx login node.
-    "lg?????": {
+    "lg????? lc?????": {
         "ProxyJump": "lynx",
         **ssh_multiplexing_config,
     },
@@ -797,7 +797,7 @@ def setup_ssh_config(
     - "mila": Used to connect to a login node.
     - "mila-cpu": Used to connect to a compute node.
     - "lynx": Used to connect to a login node of the Lynx cluster.
-    - "lg?????": Used to connect to a compute node of the Lynx cluster.
+    - "lg????? lc?????": Used to connect to a compute node of the Lynx cluster.
 
     Other entries:
     - "*.server.mila.quebec !*login.server.mila.quebec": Sets some useful attributes for
