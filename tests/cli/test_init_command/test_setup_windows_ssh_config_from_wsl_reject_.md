@@ -62,7 +62,7 @@ Host cn-????
   User bob
   IdentityFile ~/.ssh/id_rsa_mila
 
-Host lg?????
+Host lg????? lc?????
   ProxyJump lynx
   ControlMaster auto
   ControlPath ~/.cache/ssh/%r@%h:%p
