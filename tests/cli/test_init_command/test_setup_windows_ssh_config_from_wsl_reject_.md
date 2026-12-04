@@ -36,6 +36,7 @@ Host mila-cpu
 Host lynx
   HostName lynx.mila.ai
   PreferredAuthentications publickey,keyboard-interactive
+  Port 22
   ForwardAgent yes
   AddKeysToAgent yes
   ServerAliveInterval 120
