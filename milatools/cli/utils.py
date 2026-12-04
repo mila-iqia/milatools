@@ -59,7 +59,7 @@ syllables = ["".join(letters) for letters in itertools.product(consonants, vowel
 
 ClusterWithInternetOnCNodes = Literal["mila", "fir", "nibi"]
 ClusterWithoutInternetOnCNodes = Literal[
-    "narval", "rorqual", "trillium", "trillium-gpu"
+    "lynx", "narval", "rorqual", "trillium", "trillium-gpu"
 ]
 
 Cluster = Union[ClusterWithInternetOnCNodes, ClusterWithoutInternetOnCNodes]
@@ -72,7 +72,7 @@ Cluster = Union[ClusterWithInternetOnCNodes, ClusterWithoutInternetOnCNodes]
 CLUSTERS: list[Cluster] = list(
     get_args(ClusterWithInternetOnCNodes) + get_args(ClusterWithoutInternetOnCNodes)
 )
-DRAC_CLUSTERS: list[Cluster] = [c for c in CLUSTERS if c != "mila"]
+DRAC_CLUSTERS: list[Cluster] = [c for c in CLUSTERS if c not in ("mila", "lynx")]
 
 cluster_to_connect_kwargs: dict[str, dict[str, Any]] = {
     "mila": {

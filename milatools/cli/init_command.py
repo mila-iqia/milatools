@@ -103,6 +103,7 @@ MILA_ENTRIES: dict[str, dict[str, int | str]] = {
         # "User": mila_username,
         # "IdentityFile": mila_private_key_path,
         "PreferredAuthentications": "publickey,keyboard-interactive",
+        "Port": 22,
         "ForwardAgent": "yes",
         "AddKeysToAgent": "yes",
         "ServerAliveInterval": 120,

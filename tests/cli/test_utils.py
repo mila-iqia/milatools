@@ -8,6 +8,8 @@ import pytest
 from prompt_toolkit.input.defaults import create_pipe_input
 
 from milatools.cli.utils import (
+    CLUSTERS,
+    DRAC_CLUSTERS,
     get_fully_qualified_name,
     get_hostname_to_use_for_compute_node,
     internet_on_compute_nodes,
@@ -123,6 +125,11 @@ def test_make_process():
         ("mila", True),
         ("fir", True),
         ("nibi", True),
+        pytest.param(
+            "lynx",
+            False,
+            marks=pytest.mark.filterwarnings("error:Unknown cluster:UserWarning"),
+        ),
         ("narval", False),
         ("rorqual", False),
         ("trillium", False),
@@ -131,6 +138,11 @@ def test_make_process():
 )
 def test_internet_on_compute_nodes(cluster: str, expected: bool):
     assert internet_on_compute_nodes(cluster) == expected
+
+
+def test_lynx_is_not_a_drac_cluster():
+    assert "lynx" in CLUSTERS
+    assert "lynx" not in DRAC_CLUSTERS
 
 
 @pytest.mark.parametrize(

@@ -393,6 +393,7 @@ def test_fixes_overly_general_cn_entry(
             "lynx",
             {
                 "hostname": "lynx.mila.ai",
+                "port": "22",
             },
             id="lynx",
         ),
@@ -427,6 +428,9 @@ def test_adds_mila_login_entries(
             }
         )
     assert ssh_config.lookup(host) == expected
+    assert ssh_config.lookup(host)["identityfile"] == ssh_config.lookup("mila")[
+        "identityfile"
+    ]
 
 
 @pytest.mark.xfail(
