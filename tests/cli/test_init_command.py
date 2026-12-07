@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import contextlib
-import io
 import json
 import os
 import shutil
@@ -13,7 +12,7 @@ from collections.abc import Generator
 from functools import partial
 from logging import getLogger as get_logger
 from pathlib import Path, PosixPath
-from typing import Any
+from typing import Any, TextIO
 from unittest.mock import Mock
 
 import pytest
@@ -74,10 +73,10 @@ pytestmark = pytest.mark.timeout(10)
 @pytest.fixture
 def input_stream(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
-) -> Generator[io.StringIO, None, None]:
+) -> Generator[TextIO, None, None]:
     """Fixture that creates an input stream to be used to mock user input in tests.
 
-    This creates a `io.StringIO` object that can be read and written to, and is passed
+    This creates a text file object that can be read and written to, and is passed
     as the `stream` argument to `rich.prompt.Prompt.ask` and `rich.prompt.Confirm.ask`.
     """
     # with io.StringIO() as s:
@@ -104,7 +103,7 @@ def input_stream(
         yield s
 
 
-def test_can_mock_input(input_stream: io.StringIO):
+def test_can_mock_input(input_stream: TextIO):
     """Small test just to make sure that our way of passing the input pipe to
     Questionary in tests makes sense.
 
@@ -427,6 +426,10 @@ def test_adds_mila_login_entries(
             }
         )
     assert ssh_config.lookup(host) == expected
+    assert (
+        ssh_config.lookup(host)["identityfile"]
+        == ssh_config.lookup("mila")["identityfile"]
+    )
 
 
 @pytest.mark.xfail(
@@ -542,8 +545,7 @@ def test_get_username(
     prompt_inputs: list[str],
     expected: str,
     tmp_path: Path,
-    input_stream: io.StringIO,
-    monkeypatch: pytest.MonkeyPatch,
+    input_stream: TextIO,
 ):
     # TODO: We should probably also have a test that checks that keyboard interrupts
     # work.
@@ -646,7 +648,7 @@ def test_get_drac_username(
     prompt_inputs: list[str],
     expected: str | None,
     tmp_path: Path,
-    input_stream: io.StringIO,
+    input_stream: TextIO,
 ):
     ssh_config_path = tmp_path / "config"
     with open(ssh_config_path, "w") as f:
@@ -798,7 +800,7 @@ def test_setup_windows_ssh_config_from_wsl(
     file_regression: FileRegressionFixture,
     # fake_linux_ssh_keypair: tuple[Path, Path],  # add this fixture so the keys exist.
     accept_changes: bool,
-    input_stream: io.StringIO,
+    input_stream: TextIO,
     linux_home: Path,
 ):
     # The references to the linux SSH keys in "home" need to be adjusted to point to the
@@ -1108,7 +1110,7 @@ def test_setup_windows_ssh_config_from_wsl_copies_keys(
     windows_home: Path,
     linux_home: PosixPath,
     fake_linux_ssh_keypair: tuple[Path, Path],
-    input_stream: io.StringIO,
+    input_stream: TextIO,
 ):
     # The references to the linux SSH keys in "home" need to be adjusted to point to the
     # home during testing.
