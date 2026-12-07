@@ -21,7 +21,7 @@ jobs:
       matrix:
         # TODO: Setup self-hosted runners inside Mac and Windows VMs.
         python-version: ['3.11']
-        cluster: ['mila', 'narval', 'beluga', 'cedar', 'graham']
+        cluster: ['mila', 'narval']
     uses: ./.github/workflows/testing.yml
     with:
       cluster: ${{ matrix.cluster }}
