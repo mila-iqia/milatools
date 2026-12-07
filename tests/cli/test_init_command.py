@@ -426,9 +426,11 @@ def test_adds_mila_login_entries(
             }
         )
     assert ssh_config.lookup(host) == expected
-    assert ssh_config.lookup(host)["identityfile"] == ssh_config.lookup("mila")[
-        "identityfile"
-    ]
+    assert (
+        ssh_config.lookup(host)["identityfile"]
+        == ssh_config.lookup("mila")["identityfile"]
+    )
+
 
 @pytest.mark.xfail(
     in_github_cloud_CI and sys.platform == "darwin",
@@ -543,7 +545,7 @@ def test_get_username(
     prompt_inputs: list[str],
     expected: str,
     tmp_path: Path,
-    input_stream: TextIO
+    input_stream: TextIO,
 ):
     # TODO: We should probably also have a test that checks that keyboard interrupts
     # work.
