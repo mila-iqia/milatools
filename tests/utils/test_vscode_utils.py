@@ -55,6 +55,35 @@ def test_vscode_installed():
         assert installed
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="Requires a POSIX executable.")
+@pytest.mark.asyncio
+@pytest.mark.parametrize("operation", ["list", "install"])
+async def test_extension_commands_with_spaces_in_executable_path(
+    tmp_path: Path, operation: str
+):
+    executable = tmp_path / "Visual Studio Code" / "code"
+    executable.parent.mkdir()
+    executable.write_text(
+        "#!/bin/sh\n"
+        'case "$1" in\n'
+        '  --list-extensions) printf "example.extension@1.2.3\\n" ;;\n'
+        '  --install-extension) printf "%s\\n" "$2" ;;\n'
+        "  *) exit 1 ;;\n"
+        "esac\n"
+    )
+    executable.chmod(0o755)
+
+    if operation == "list":
+        extensions = await _get_vscode_extensions_dict(LocalV2(), str(executable))
+        assert extensions == {"example.extension": "1.2.3"}
+    else:
+        result = await _install_vscode_extension(
+            LocalV2(), str(executable), "example.extension@1.2.3"
+        )
+        assert result.returncode == 0
+        assert result.stdout.strip() == "example.extension@1.2.3"
+
+
 @pytest.mark.parametrize("custom_code_command", ["ls", "fake-code-doesnt-exist"])
 def test_vscode_installed_with_env_var(
     custom_code_command: str, monkeypatch: pytest.MonkeyPatch

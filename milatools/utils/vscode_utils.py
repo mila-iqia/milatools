@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import functools
 import os
+import shlex
 import shutil
 import subprocess
 import sys
@@ -280,7 +281,7 @@ async def _install_vscode_extension(
     extension: str,
     verbose: bool = False,
 ):
-    command = f"{code_server_executable} --install-extension {extension}"
+    command = shlex.join((code_server_executable, "--install-extension", extension))
     result = await remote.run_async(
         command,
         display=verbose,
@@ -301,7 +302,9 @@ async def _get_vscode_extensions_dict(
     return _parse_vscode_extensions_versions(
         stripped_lines_of(
             await remote.get_output_async(
-                f"{code_server_executable} --list-extensions --show-versions",
+                shlex.join(
+                    (code_server_executable, "--list-extensions", "--show-versions")
+                ),
                 display=False,
                 hide=True,
             )
